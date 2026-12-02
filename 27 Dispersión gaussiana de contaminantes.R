@@ -198,44 +198,67 @@ print(as.data.frame(perfil[perfil$x_m %% 500 == 0, ]),
 cat("----------------------------------------\n")
 
 # --------------------------------------------------------------------------
-# 6. Gráfico 1: concentración a nivel del suelo contra distancia
+# 6. Gráfico 1: concentración a nivel del suelo contra distancia (EVA-02 + EVA-01)
 # --------------------------------------------------------------------------
 
+tema_fenomenos <- theme_classic(base_size = 12) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 14, color = "#1A1A1A",
+                              hjust = 0.5, margin = margin(b = 4)),
+    plot.subtitle = element_text(size = 10.5, color = "#4A4A4A",
+                                 hjust = 0.5, margin = margin(b = 10)),
+    axis.title = element_text(face = "bold", size = 11.5, color = "#1A1A1A"),
+    axis.text = element_text(size = 10.5, color = "#1A1A1A"),
+    axis.line = element_line(color = "#1A1A1A", linewidth = 0.6),
+    axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.5),
+    panel.grid.major = element_line(color = "#D8D8D8", linetype = "dotted",
+                                    linewidth = 0.5),
+    panel.grid.minor = element_blank(),
+    legend.title = element_text(face = "bold", size = 10.5, color = "#1A1A1A"),
+    legend.text = element_text(size = 10, color = "#1A1A1A"),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(14, 18, 12, 14)
+  )
+
 grafica_perfil <- ggplot(perfil, aes(x = x_m, y = C_ug_m3)) +
-  geom_line(color = "steelblue", linewidth = 1) +
+  geom_vline(xintercept = x_max, linetype = "dotted",
+             color = "#E63946", linewidth = 0.75) +
+  geom_hline(yintercept = limite_1h, linetype = "dashed",
+             color = "#E63946", linewidth = 0.85) +
+  geom_hline(yintercept = limite_24h, linetype = "dashed",
+             color = "#FF6B00", linewidth = 0.85) +
+  geom_line(color = "#5E4396", linewidth = 1.15) +
   geom_point(data = perfil %>% filter(x_m == x_max),
              aes(x = x_m, y = C_ug_m3),
-             color = "darkred", size = 3) +
-  geom_vline(xintercept = x_max, linetype = "dotted",
-             color = "darkred", linewidth = 0.7) +
-  geom_hline(yintercept = limite_1h, linetype = "dashed",
-             color = "darkred", linewidth = 0.8) +
-  geom_hline(yintercept = limite_24h, linetype = "dashed",
-             color = "darkorange", linewidth = 0.8) +
-  annotate("text", x = 4800, y = limite_1h * 1.25,
+             shape = 21, fill = "#E63946", color = "#1A1A1A",
+             size = 3.5, stroke = 0.7) +
+  annotate("text", x = 4900, y = limite_1h * 1.6,
            label = "Límite 1 h NOM-022: 196.5 µg/m³",
-           hjust = 1, size = 3.5, color = "darkred") +
-  annotate("text", x = 4800, y = limite_24h * 1.25,
+           hjust = 1, vjust = 0, size = 3.4, fontface = "bold", color = "#9D0208") +
+  annotate("text", x = 4900, y = limite_24h * 0.62,
            label = "Límite 24 h NOM-022: 104.8 µg/m³",
-           hjust = 1, size = 3.5, color = "darkorange") +
-  annotate("text", x = x_max, y = C_max * 1.35,
-           label = paste0("Máximo: ", round(C_max, 1),
-                          " µg/m³ a ", x_max, " m"),
-           hjust = 0.5, size = 3.5, color = "darkred") +
-  scale_y_log10() +
+           hjust = 1, vjust = 1, size = 3.4, fontface = "bold", color = "#FF6B00") +
+  annotate("text", x = x_max + 110, y = C_max * 1.6,
+           label = sprintf("Máximo: %.1f µg/m³ (x = %d m)", C_max, x_max),
+           hjust = 0, vjust = 0, size = 3.4, fontface = "bold", color = "#9D0208") +
+  scale_y_log10(expand = expansion(mult = c(0.05, 0.25))) +
   labs(
-    title = "Concentración de SO2 a nivel del suelo sobre el eje del penacho",
-    subtitle = paste0("Q = ", round(Q_gs, 2), " g/s, u = ",
-                      round(u_ms, 2), " m/s, H = ", H_m,
-                      " m, clase de estabilidad ", clase_usada,
-                      " (Briggs, terreno abierto)"),
-    x = "Distancia viento abajo de la chimenea (m)",
-    y = "Concentración de SO2 (µg/m³, escala logarítmica)"
+    title = expression(bold("Concentración de ") * bold(SO[2]) * bold(" a nivel del suelo sobre el eje del penacho")),
+    subtitle = bquote(
+      italic(Q) == .(sprintf("%.2f", Q_gs)) ~ "g/s," ~
+      italic(u) == .(sprintf("%.2f", u_ms)) ~ "m/s," ~
+      italic(H) == .(H_m) ~ "m, estabilidad" ~ .(clase_usada) ~
+      "(Briggs," ~ italic(sigma)[y] * "," ~ italic(sigma)[z] ~ "terreno abierto)"
+    ),
+    x = expression("Distancia viento abajo de la chimenea, " * italic(x) ~ "(m)"),
+    y = expression("Concentración de " * SO[2] * ", " * italic(C) ~ "(" * mu * "g/m"^3 * ", escala logarítmica)")
   ) +
-  theme_minimal()
+  tema_fenomenos
 
 ggsave("27_perfil_concentracion_SO2.png", grafica_perfil,
-       width = 9, height = 5.5, dpi = 300)
+       width = 9.5, height = 5.8, dpi = 300, bg = "white")
 
 # Interpretación
 #   Qué muestra: la concentración de SO2 a nivel del suelo sobre el
@@ -277,31 +300,37 @@ malla <- expand.grid(
 ) %>%
   mutate(C_ug_m3 = concentracion(x_m, y_m))
 
-mapa <- ggplot(malla, aes(x = x_m, y = y_m, fill = pmax(C_ug_m3, 0.1))) +
-  geom_raster() +
-  geom_contour(aes(z = C_ug_m3), color = "white",
+mapa <- ggplot(malla, aes(x = x_m, y = y_m)) +
+  geom_raster(aes(fill = pmax(C_ug_m3, 0.1))) +
+  geom_contour(aes(z = C_ug_m3), color = "#1A1A1A",
                breaks = c(25, 50, limite_24h, limite_1h),
-               linewidth = 0.5) +
+               linewidth = 0.45) +
   geom_hline(yintercept = 0, linetype = "dashed",
-             color = "white", linewidth = 0.7) +
-  geom_point(aes(x = 0, y = 0), color = "red", size = 3,
-             inherit.aes = FALSE) +
-  annotate("text", x = 60, y = 90, label = "Chimenea",
-           hjust = 0, size = 3.5, color = "white") +
-  scale_fill_viridis_c(trans = "log10",
-                       name = "SO2 (µg/m³)",
-                       option = "viridis") +
+             color = "#1A1A1A", linewidth = 0.65) +
+  annotate("point", x = 0, y = 0, shape = 24, fill = "#E63946",
+           color = "#1A1A1A", size = 3.5, stroke = 0.7) +
+  annotate("text", x = 0, y = 135, label = "Chimenea",
+           hjust = 0.15, size = 3.5, fontface = "bold", color = "#1A1A1A") +
+  scale_fill_gradientn(
+    colors = c("#F7F5FC", "#C5B4E3", "#8E7CC3", "#FF9F1C", "#E63946", "#9D0208"),
+    trans = "log10",
+    name = expression(italic(C) ~ "(" * mu * "g/m"^3 * ")")
+  ) +
   coord_fixed(ratio = 1) +
   labs(
-    title = "Zona afectada por la emisión de SO2 (nivel del suelo)",
-    subtitle = "El viento sopla desde el NE: el penacho avanza hacia el SO (eje x). La línea punteada es el eje del penacho.",
-    x = "Distancia viento abajo (m)",
-    y = "Distancia transversal al eje del penacho (m)"
+    title = expression(bold("Zona afectada por la emisión de ") * bold(SO[2]) * bold(" (nivel del suelo, ") * bolditalic(z) * bold(" = 0)")),
+    subtitle = expression("Viento desde el NE: el penacho avanza hacia el SO (eje " * italic(x) * "); contornos: 25, 50, 104.8 y 196.5 " * mu * "g/m"^3),
+    x = expression("Distancia viento abajo, " * italic(x) ~ "(m)"),
+    y = expression("Distancia transversal al eje, " * italic(y) ~ "(m)")
   ) +
-  theme_minimal()
+  tema_fenomenos +
+  theme(
+    panel.grid.major = element_blank(),
+    legend.position = "right"
+  )
 
 ggsave("27_mapa_zona_afectada_SO2.png", mapa,
-       width = 9, height = 6, dpi = 300)
+       width = 9.5, height = 6, dpi = 300, bg = "white")
 
 # Interpretación
 #   Qué muestra: la concentración de SO2 a nivel del suelo en el

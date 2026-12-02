@@ -154,33 +154,65 @@ print(as.data.frame(velocidad_por_sector), row.names = FALSE)
 cat("----------------------------------------\n")
 
 # --------------------------------------------------------------------------
-# 6. Gráfico 1: rosa de vientos
+# 6. Gráfico 1: rosa de vientos (estilo EVA-02 + EVA-01)
 # --------------------------------------------------------------------------
 # Cada barra es un sector de dirección; su longitud es la frecuencia
 # en porcentaje y está dividida por clase de velocidad. La rosa muestra
 # desde dónde sopla el viento: una barra larga hacia el NE significa
 # que el viento sopla frecuentemente DESDE el noreste.
 
+paleta_viento <- c(
+  "0.5-2 m/s" = "#C5B4E3",
+  "2-4 m/s"   = "#8E7CC3",
+  "4-6 m/s"   = "#FF9F1C",
+  "> 6 m/s"   = "#E63946"
+)
+
 rosa_vientos <- ggplot(rosa, aes(x = sector, y = frecuencia_pct,
                                  fill = clase_velocidad)) +
-  geom_col(width = 1, color = "white", linewidth = 0.3) +
-  coord_polar(theta = "x", start = 0, direction = 1) +
-  scale_fill_brewer(palette = "Blues", name = "Velocidad del viento") +
-  labs(
-    title = "Rosa de vientos — Planta industrial, octubre de 2026",
-    subtitle = paste0(n_validas, " mediciones con dirección válida; ",
-                      round(porcentaje_calmas, 1),
-                      "% de calmas (< 0.5 m/s) no graficadas"),
-    x = "Dirección desde la que sopla el viento",
-    y = "Frecuencia (%)",
-    caption = "Dirección meteorológica: 0° = norte, 90° = este, 180° = sur, 270° = oeste."
+  geom_col(width = 1, color = "#1A1A1A", linewidth = 0.35) +
+  scale_x_discrete(drop = FALSE) +
+  coord_polar(theta = "x", start = -pi / 16, direction = 1) +
+  scale_fill_manual(
+    values = paleta_viento,
+    name = expression("Velocidad del viento, " * italic(u))
   ) +
-  theme_minimal() +
-  theme(axis.text.y = element_blank(),
-        axis.title.y = element_blank())
+  labs(
+    title = "Rosa de vientos: planta industrial, octubre de 2026",
+    subtitle = bquote(
+      italic(n) == .(n_validas) ~ "mediciones válidas;" ~
+      .(sprintf("%.1f", porcentaje_calmas)) * "% de calmas (" *
+      italic(u) < 0.5 ~ "m/s) excluidas"
+    ),
+    x = NULL,
+    y = "Frecuencia (%)",
+    caption = "Dirección meteorológica (origen del viento): 0° = N, 90° = E, 180° = S, 270° = O."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 14, color = "#1A1A1A",
+                              hjust = 0.5, margin = margin(b = 4)),
+    plot.subtitle = element_text(size = 10.5, color = "#4A4A4A",
+                                 hjust = 0.5, margin = margin(b = 10)),
+    plot.caption = element_text(size = 9, color = "#4A4A4A",
+                                hjust = 0.5, margin = margin(t = 8)),
+    axis.text.x = element_text(face = "bold", size = 10, color = "#1A1A1A"),
+    axis.text.y = element_blank(),
+    axis.title.y = element_blank(),
+    panel.grid.major = element_line(color = "#D8D8D8", linetype = "dotted",
+                                    linewidth = 0.5),
+    panel.grid.minor = element_blank(),
+    legend.position = "right",
+    legend.title = element_text(face = "bold", size = 10.5, color = "#1A1A1A"),
+    legend.text = element_text(size = 10, color = "#1A1A1A"),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(14, 16, 12, 14)
+  )
 
 ggsave("26_rosa_de_vientos.png", rosa_vientos,
-       width = 8, height = 7, dpi = 300)
+       width = 8.5, height = 7, dpi = 300, bg = "white")
 
 # Interpretación
 #   Qué muestra: la frecuencia con la que el viento sopló desde cada
@@ -207,25 +239,46 @@ ggsave("26_rosa_de_vientos.png", rosa_vientos,
 #   Lección 27 para saber hacia dónde se dispersa un contaminante.
 
 # --------------------------------------------------------------------------
-# 7. Gráfico 2: velocidad media por sector
+# 7. Gráfico 2: velocidad media por sector (estilo EVA-02 + EVA-01)
 # --------------------------------------------------------------------------
 
 grafica_velocidad <- ggplot(velocidad_por_sector,
                             aes(x = sector, y = velocidad_media)) +
-  geom_col(fill = "steelblue") +
+  geom_col(fill = "#8E7CC3", color = "#1A1A1A", linewidth = 0.5, width = 0.72) +
   geom_hline(yintercept = velocidad_media_validas,
-             linetype = "dashed", color = "darkred", linewidth = 0.8) +
+             linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
   labs(
     title = "Velocidad media del viento por sector de dirección",
-    subtitle = paste0("Línea punteada: media general sin calmas (",
-                      round(velocidad_media_validas, 2), " m/s)"),
+    subtitle = bquote(
+      "Línea discontinua roja: media general sin calmas (" *
+      italic(bar(u)) == .(sprintf("%.2f", velocidad_media_validas)) ~ "m/s)"
+    ),
     x = "Sector de dirección (desde donde sopla el viento)",
-    y = "Velocidad media (m/s)"
+    y = expression("Velocidad media, " * italic(u) ~ "(m/s)")
   ) +
-  theme_minimal()
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 14, color = "#1A1A1A",
+                              hjust = 0.5, margin = margin(b = 4)),
+    plot.subtitle = element_text(size = 10.5, color = "#4A4A4A",
+                                 hjust = 0.5, margin = margin(b = 10)),
+    axis.title = element_text(face = "bold", size = 11.5, color = "#1A1A1A"),
+    axis.text = element_text(size = 10, color = "#1A1A1A"),
+    axis.line = element_line(color = "#1A1A1A", linewidth = 0.6),
+    axis.ticks = element_line(color = "#1A1A1A", linewidth = 0.5),
+    panel.grid.major.y = element_line(color = "#D8D8D8", linetype = "dotted",
+                                      linewidth = 0.5),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(14, 16, 12, 12)
+  )
 
 ggsave("26_velocidad_media_por_sector.png", grafica_velocidad,
-       width = 8, height = 5, dpi = 300)
+       width = 9, height = 5.2, dpi = 300, bg = "white")
 
 # Interpretación
 #   Qué muestra: la velocidad media del viento en cada sector de
